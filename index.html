@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulation de qualification olympique LA28 – Haltérophilie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --topbar:#0a1520; --navy-900:#0f1f31; --navy-800:#13263b; --navy-700:#1b3651; --navy-600:#24486b; --steel:#2b587d;
+  --cyan:#4db3f5; --cyan-soft:#e6f2fb; --cyan-line:#b9d7ee;
+  --bg:#f1f4f8; --card:#ffffff; --line:#dfe6ee; --line-2:#eef2f6;
+  --ink:#0f1f33; --ink-2:#34475c; --muted:#5b6b7d; --muted-2:#8796a6;
+  --good:#0aac23; --good-ink:#0a6e1c; --good-bg:#e5f6e8;
+  --cont:#257de0; --cont-ink:#1757ac; --cont-bg:#e4effc;
+  --warn:#f2a600; --warn-ink:#7a5000; --warn-bg:#fdf3dc;
+  --out:#9aa7b4; --out-bg:#f1f4f7;
+  --man:#6a4ce2; --man-bg:#efebfc;
+  --focus:#0f1f33;
+  --display:"Anton","Oswald","Impact","Arial Narrow",sans-serif;
+  --ui:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font-family:inherit}
+
+/* Top bar */
+.topbar{background:var(--topbar);color:#fff;border-bottom:1px solid #1d2c3c}
+.topbar .in{max-width:1320px;margin:0 auto;padding:14px 32px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{width:38px;height:38px;border-radius:50%;border:5px solid #fff;position:relative}
+.brand-mark::after{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--cyan)}
+.brand-txt{font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:12.5px;line-height:1.35}
+.brand-txt b{display:block;font-weight:800;font-size:15px;letter-spacing:.08em}
+.toplink{font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap}
+.toplink span{color:var(--cyan)}
+
+/* Hero */
+.hero{background:linear-gradient(100deg,#0f2034 0%,#16304b 45%,#285478 100%);color:#fff}
+.hero .in{max-width:1320px;margin:0 auto;padding:44px 32px 52px;display:flex;gap:40px;align-items:flex-end;flex-wrap:wrap}
+.chamfer-panel{position:relative;padding:36px 44px 34px;background:linear-gradient(135deg,rgba(77,179,245,.10),rgba(15,31,49,.35));
+  clip-path:polygon(34px 0,100% 0,100% calc(100% - 34px),calc(100% - 34px) 100%,0 100%,0 34px)}
+.chamfer-panel::before{content:"";position:absolute;inset:0;padding:1.5px;background:rgba(127,190,235,.55);
+  clip-path:polygon(34px 0,100% 0,100% calc(100% - 34px),calc(100% - 34px) 100%,0 100%,0 34px);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.eyebrow{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.2em;font-size:13px;text-transform:uppercase}
+.eyebrow::before{content:"";width:28px;height:3px;background:var(--cyan)}
+.eyebrow i{font-style:normal;color:var(--cyan)}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(46px,6.4vw,92px);line-height:.98;margin:18px 0 22px;letter-spacing:-.005em}
+h1 .dot{display:inline-block;width:.15em;height:.15em;border-radius:50%;background:var(--cyan);margin-left:.04em}
+.badges{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-weight:600}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid rgba(255,255,255,.28);border-radius:6px;background:rgba(10,21,32,.45)}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--cyan)}
+.hero-side{flex:1;min-width:260px;max-width:430px;font-size:14.5px;color:#d6e4f1}
+.hero-side b{color:#fff}
+.hero-side ul{margin:8px 0 0;padding-left:18px}
+.hero-side li{margin:3px 0}
+
+/* Layout */
+.wrap{max-width:1320px;margin:0 auto;padding:0 32px 64px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.nav-card{margin-top:-0px;transform:translateY(-0px)}
+.tabs{display:flex;gap:48px;padding:22px 36px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tab{background:none;border:0;padding:0 0 14px;text-align:left;cursor:pointer;color:var(--ink-2);border-bottom:3px solid transparent}
+.tab b{display:block;font-size:21px;font-weight:700;color:var(--navy-700)}
+.tab span{font-size:14px;color:var(--muted)}
+.tab[aria-selected="true"]{border-bottom-color:var(--cyan)}
+.tab[aria-selected="true"] b{color:var(--steel)}
+.tab:not([aria-selected="true"]) b{color:#56626f}
+.controls{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:center;padding:18px 36px}
+.ctl{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.seg{display:inline-flex;background:#eef1f5;border-radius:10px;padding:4px;gap:2px}
+.seg button{border:0;background:transparent;padding:8px 16px;border-radius:7px;font-weight:700;color:#5a6878;cursor:pointer;font-size:15px}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(15,31,51,.12)}
+select{font:inherit;font-weight:700;color:var(--ink);padding:8px 34px 8px 12px;border:1px solid var(--line);border-radius:8px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%230f1f33' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;appearance:none;font-size:15px;text-transform:none;letter-spacing:0}
+.chk{display:inline-flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink-2);font-weight:600;cursor:pointer}
+.chk input{width:17px;height:17px;accent-color:var(--steel)}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 14px;font-weight:700;color:var(--ink);cursor:pointer;font-size:14px}
+.btn:hover{border-color:var(--cyan-line)}
+.hint{font-size:13px;color:var(--muted);text-transform:none;letter-spacing:0;font-weight:500}
+
+/* Section titles */
+.sec{margin-top:44px}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:16px}
+h2{font-family:var(--display);font-weight:400;font-size:44px;line-height:1;margin:0;color:var(--ink);letter-spacing:.003em}
+h2 small{font-family:var(--ui);font-weight:500;font-size:15px;color:var(--muted);display:block;margin-top:8px;letter-spacing:0}
+h3{margin:0;font-size:16px}
+
+/* Focus cards */
+.focus-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+@media(max-width:1200px){.focus-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){.focus-grid{grid-template-columns:repeat(2,1fr)}}
+.fcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 16px 14px;position:relative;display:flex;flex-direction:column;gap:8px;min-height:236px}
+.fcard.best{border:2px solid var(--cyan);box-shadow:0 6px 18px rgba(77,179,245,.18)}
+.fcard .cat{font-family:var(--display);font-size:30px;line-height:1}
+.fcard .ath{font-weight:700;font-size:14px;min-height:20px}
+.fcard .ath span{display:block;font-weight:500;color:var(--muted);font-size:13px}
+.fcard .big{font-family:var(--display);font-size:38px;line-height:1;margin-top:2px}
+.fcard .big small{font-family:var(--ui);font-size:13px;font-weight:600;color:var(--muted);margin-left:4px}
+.fcard .meta{font-size:13px;color:var(--ink-2);display:grid;grid-template-columns:1fr auto;gap:3px 8px}
+.fcard .meta b{text-align:right}
+.supp{margin-top:auto;padding-top:8px;border-top:1px dashed var(--line);font-size:11.5px;line-height:1.4;color:var(--muted)}
+.supp b{color:var(--ink-2)}
+.bltag{display:inline-block;margin-top:3px;font-size:11px;font-weight:700;color:var(--cont-ink);background:var(--cont-bg);border-radius:5px;padding:1px 6px;cursor:help;white-space:nowrap}
+.blnote{font-size:13px;color:var(--muted);margin:10px 2px 0;padding-left:10px;border-left:3px solid var(--cont-bg)}
+.fcard.empty{color:var(--muted-2);justify-content:flex-start}
+.fcard.empty .cat{color:#b3bfcb}
+.ribbon{position:absolute;top:-11px;right:12px;background:var(--cyan);color:#06263d;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border-radius:5px}
+.verdict{margin-top:14px;padding:14px 18px;border-left:4px solid var(--cyan);background:#fff;border-radius:0 10px 10px 0;font-size:15px;color:var(--ink-2)}
+.verdict b{color:var(--ink)}
+
+/* Status chips */
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;line-height:1.5}
+.chip i{font-style:normal;font-size:11px}
+.st-Q{background:var(--good-bg);color:var(--good-ink)}
+.st-C{background:var(--cont-bg);color:var(--cont-ink)}
+.st-X{background:var(--warn-bg);color:var(--warn-ink)}
+.st-M{background:var(--man-bg);color:#4a33b5}
+.st-O{background:var(--out-bg);color:#5b6b7d}
+.st-NE{background:#f6e3e3;color:#8f2a2a}
+
+/* Chart */
+.chart-card{padding:18px 22px 10px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--ink-2);align-items:center}
+.legend .k{display:inline-flex;align-items:center;gap:7px}
+.legend svg{display:block}
+#chart svg text{font-family:var(--ui)}
+.tip{position:fixed;pointer-events:none;background:var(--navy-900);color:#fff;padding:9px 12px;border-radius:8px;font-size:13px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:50;max-width:300px;display:none}
+.tip b{font-weight:700}
+.tip .s{color:#9fc3df}
+
+/* Matrix */
+.matrix-wrap{overflow:auto;max-height:640px;border-radius:14px;border:1px solid var(--line);background:#fff}
+table{border-collapse:separate;border-spacing:0;width:100%}
+.thead-navy th{background:#1d3b5a;color:#fff;text-transform:uppercase;letter-spacing:.12em;font-size:12.5px;font-weight:800;padding:15px 12px;text-align:left;position:sticky;top:0;z-index:2;white-space:nowrap}
+.rk thead tr{background:linear-gradient(90deg,#285479 0%,#1f4062 55%,#13263b 100%)}
+.rk .thead-navy th,.rk thead th{background:transparent}
+.mx td{border-bottom:1px solid var(--line-2);padding:0;text-align:center;font-weight:700;font-size:14px}
+.mx td.nat{text-align:left;padding:8px 12px;white-space:nowrap;position:sticky;left:0;background:#fff;z-index:1}
+.mx th:first-child{position:sticky;left:0;z-index:3}
+.mx th.c{text-align:center}
+.mx .cell{display:block;margin:4px;padding:6px 0;border-radius:7px;min-width:52px;cursor:pointer;border:1px solid transparent;position:relative}
+.mx .cell:hover{border-color:var(--steel)}
+.mx .cell.none{cursor:default;color:#c5cfd9;font-weight:500}
+.mx .cell.none:hover{border-color:transparent}
+.mx .cell.X,.mx .cell.M{text-decoration:line-through;text-decoration-thickness:2px}
+.mx tr.focus td{background:#eaf4fc}
+.mx tr.focus td.nat{background:#eaf4fc;box-shadow:inset 4px 0 0 var(--cyan)}
+.mx .n{font-weight:500;color:var(--muted);font-size:13px}
+.flag{width:24px;height:16px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px rgba(15,31,51,.12);vertical-align:-3px;margin-right:8px;background:#e8edf2}
+.noc{font-weight:700;letter-spacing:.03em}
+
+/* Category chips (IWF style) */
+.catbar{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 18px}
+.cchip{position:relative;border:0;background:var(--cyan-line);padding:1.5px;cursor:pointer;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)}
+.cchip span{display:block;background:#fff;padding:12px 22px;font-weight:700;font-size:17px;color:var(--ink);
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 9.4px),calc(100% - 9.4px) 100%,0 100%)}
+.cchip[aria-pressed="true"]{background:var(--cyan)}
+.cchip[aria-pressed="true"] span{background:linear-gradient(135deg,#24486b,#13263b);color:#fff}
+.cchip .fr{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--cyan);margin-left:8px;vertical-align:2px}
+
+/* Ranking table */
+.rk-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.rk-title{font-family:var(--display);font-size:52px;line-height:1}
+.rk-sub{color:var(--muted);font-size:15px;margin-top:6px}
+.search{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;min-width:340px}
+.search input{border:0;outline:0;font:inherit;width:100%;background:transparent}
+.rk-table-wrap{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.rk td{padding:12px 12px;white-space:nowrap;border-bottom:1px solid var(--line-2);vertical-align:middle}
+.rk tr:last-child td{border-bottom:0}
+.rk .rank{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:36px;border-radius:7px;background:#f0f3f6;font-weight:700;color:var(--ink-2)}
+.rk .raw{display:block;font-size:11.5px;color:var(--muted-2);margin-top:3px;text-align:center}
+.rk .name{font-weight:700;font-size:16px;white-space:normal}
+.rk .name small{display:block;font-weight:500;font-size:12.5px;color:var(--muted)}
+.pts{display:inline-block;min-width:66px;text-align:center;padding:5px 10px;font-size:21px;font-weight:700;color:var(--navy-700);background:var(--cyan-soft);border:1px solid var(--cyan-line);border-radius:4px;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%)}
+.dash{display:inline-flex;gap:4px;vertical-align:middle;margin-right:8px}
+.dash i{width:14px;height:4px;border-radius:2px;background:#dbe3ea}
+.dash i.on{background:var(--steel)}
+.num{font-variant-numeric:tabular-nums;font-weight:600}
+.gap-pos{color:var(--good-ink)} .gap-neg{color:#a1342f}
+.rk tr.focus td{background:#eaf4fc}
+.rk tr.focus td:first-child{box-shadow:inset 4px 0 0 var(--cyan)}
+.rk tr.dim td{opacity:.55}
+.cutline td{padding:0!important;border-bottom:0!important}
+.cutline div{display:flex;align-items:center;gap:10px;padding:5px 14px;background:#f6f9fc;color:var(--steel);font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;border-top:2px dashed var(--cyan);border-bottom:1px solid var(--line-2)}
+.cont-tag{font-size:12px;font-weight:700;color:var(--ink-2);background:#f0f3f6;border-radius:5px;padding:3px 7px}
+
+/* All categories compact grid */
+.allgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:1100px){.allgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:720px){.allgrid{grid-template-columns:1fr}}
+.mini{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.mini h4{margin:0;padding:12px 14px;background:linear-gradient(90deg,#26507a,#13263b);color:#fff;font-family:var(--display);font-weight:400;font-size:24px;display:flex;justify-content:space-between;align-items:baseline}
+.mini h4 small{font-family:var(--ui);font-size:12px;font-weight:600;color:#bcd6ec;letter-spacing:.04em}
+.mini table th{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);background:#f8fafc}
+.mini table td{padding:5px 8px;border-bottom:1px solid var(--line-2);font-size:13px}
+.mini tr.focus td{background:#eaf4fc;font-weight:700}
+.mini .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:0}
+
+/* Notes */
+.notes{padding:24px 28px;font-size:14.5px;color:var(--ink-2)}
+.notes h3{font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--steel);margin:18px 0 6px}
+.notes h3:first-child{margin-top:0}
+.notes ul{margin:6px 0;padding-left:20px}
+.notes li{margin:4px 0}
+.foot{margin-top:28px;color:var(--muted);font-size:13px}
+
+@media print{
+  .controls .btn,.search{display:none}
+  .matrix-wrap{max-height:none;overflow:visible}
+  body{background:#fff}
+}
+@media(max-width:700px){.topbar .in,.hero .in,.wrap{padding-left:16px;padding-right:16px}.tabs,.controls{padding-left:16px;padding-right:16px}.chamfer-panel{padding:28px 22px}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="in">
+  <div class="brand"><div class="brand-mark" aria-hidden="true"></div><div class="brand-txt"><b>Analyse OQR</b>Haltérophilie · Route vers LA28</div></div>
+  <a class="toplink" href="https://stillmed.olympics.com/media/Documents/Olympic-Games/LA28/WLF-LA28-Qualification-System.pdf" target="_blank" rel="noopener">Système de qualification <span>↗</span></a>
+</div></header>
+
+<section class="hero"><div class="in">
+  <div class="chamfer-panel">
+    <div class="eyebrow">Los Angeles 2028 <i>•</i> Haltérophilie</div>
+    <h1>Simulation de<br>qualification<span class="dot"></span></h1>
+    <div class="badges"><span class="badge">Classement provisoire</span><span>Période 1 · données OQR au <span id="upd"></span></span></div>
+  </div>
+  <div class="hero-side">
+    <b>Comment lire ce rapport</b>
+    <ul>
+      <li>Les <b>8 premiers</b> de l'OQR de chaque catégorie sont qualifiés, plus <b>1 place continentale</b>.</li>
+      <li>Un CNO ne peut engager que <b>3 athlètes par sexe</b> (1 par catégorie). Un pays au-dessus devra renoncer à des places : c'est signalé (⚠) mais <b>rien n'est retiré</b>, car on ne sait pas qui il choisira.</li>
+      <li>Total affiché = <b>moyenne des totaux</b> réalisés en compétitions qualificatives.</li>
+    </ul>
+  </div>
+</div></section>
+
+<main class="wrap">
+  <div class="card nav-card" style="margin-top:28px">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-sex="W" aria-selected="true"><b>Femmes</b><span>53 · 61 · 69 · 77 · 86 · +86 kg</span></button>
+      <button class="tab" role="tab" data-sex="M" aria-selected="false"><b>Hommes</b><span>65 · 75 · 85 · 95 · 110 · +110 kg</span></button>
+    </div>
+    <div class="controls">
+      <label class="ctl">Nation suivie <select id="nation"></select></label>
+      <span class="hint">Classement brut, <b>sans retrait automatique</b> : chaque pays choisira lui-même ses 3 athlètes par sexe. Les pays au-dessus du quota sont signalés par <b>⚠</b>.</span>
+      <button class="btn" id="reset">Effacer mes scénarios <span id="nman"></span></button>
+    </div>
+  </div>
+
+  <!-- 1. Focus -->
+  <section class="sec">
+    <div class="sec-head"><h2 id="focus-title">Où se qualifier ?<small id="focus-sub"></small></h2></div>
+    <div class="focus-grid" id="focus"></div>
+    <div class="verdict" id="verdict"></div>
+  </section>
+
+  <!-- 2. Chart -->
+  <section class="sec">
+    <div class="sec-head">
+      <h2>Écart au seuil de qualification<small>Chaque point = la meilleure athlète d'un pays dans la catégorie. 0 = total du 8<sup>e</sup> du classement actuel (sans retrait).</small></h2>
+      <div class="ctl">Échelle <div class="seg" id="unit"><button data-u="kg" aria-pressed="true">kg</button><button data-u="pct" aria-pressed="false">% du seuil</button></div></div>
+    </div>
+    <div class="card chart-card">
+      <div class="legend" id="legend"></div>
+      <div id="chart"></div>
+    </div>
+  </section>
+
+  <!-- 3. Matrix -->
+  <section class="sec">
+    <div class="sec-head">
+      <h2>Participation des nations<small>Place de chaque pays dans chaque catégorie (meilleure athlète du pays). ⚠ = pays qui a plus de 3 athlètes dans les places qualificatives et devra choisir. <b>Clique sur une case</b> pour tester toi-même l'hypothèse qu'un pays n'engage personne dans cette catégorie.</small></h2>
+    </div>
+    <div class="matrix-wrap"><table class="mx" id="matrix"></table></div>
+    <p class="blnote" id="blnote"></p>
+  </section>
+
+  <!-- 4. Rankings -->
+  <section class="sec">
+    <div class="sec-head"><h2>Classements par catégorie<small>Total moyen, nombre de compétitions, continent et écart en kg avec la place précédente.</small></h2></div>
+    <div class="catbar" id="catbar"></div>
+    <div id="rankings"></div>
+  </section>
+
+  <!-- 5. Notes -->
+  <section class="sec">
+    <div class="sec-head"><h2>Méthode &amp; limites</h2></div>
+    <div class="card notes">
+      <h3>Données</h3>
+      <ul>
+        <li>Classements OQR (Olympic Qualification Ranking) de l'IWF, 12 catégories olympiques, mis à jour le <span class="upd2"></span>, relevés via Totallympics et recoupés avec iwf.sport.</li>
+        <li>Pour l'instant, chaque athlète n'a qu'<b>un seul total</b> (Période 1 : 1/3). Quand il y en aura plusieurs, la colonne « Total » sera la <b>moyenne</b> des totaux et « Nb comp. » leur nombre. Attention : l'OQR officiel fait la <b>somme des 5 meilleurs totaux</b> (3 en Période 1 + 2 en Période 2). La moyenne sert à comparer des athlètes qui n'ont pas le même nombre de compétitions.</li>
+        <li>Comme dans l'OQR officiel, seule la <b>meilleure athlète de chaque pays</b> compte dans une catégorie. Les autres athlètes du pays sont indiquées en info-bulle.</li>
+      </ul>
+      <h3>Quotas par pays</h3>
+      <ul>
+        <li>Règlement LA28 : 8 places par l'OQR + 1 place continentale par catégorie ; maximum 1 athlète par catégorie et <b>3 par sexe</b> par CNO ). Exception : le pays dont un athlète remporte le titre de Best Lifter à la fin de la période de qualification obtient une 4<sup>e</sup> place. Ce titre n'est pas encore attribué : le quota de 4 est donc compté <b>à titre provisoire</b> pour le pays du leader actuel (<span id="bl-noc"></span>) et signalé par l'étiquette « +1 Best Lifter ».</li>
+        <li>Tous les classements, le graphique et les seuils sont <b>bruts</b> : aucun athlète n'est retiré, car chaque fédération choisira elle-même ses catégories. Les pays au-dessus du quota sont seulement signalés (⚠).</li>
+        <li>Sur les fiches du haut, la ligne « Supposition » donne en petit le rang et l'écart <b>si</b> chaque pays au-dessus du quota gardait les catégories où il est le mieux classé (à rang égal : celle où son avance est la plus grande). C'est une indication, pas une prévision.</li>
+        <li>Les clics dans la matrice sont tes propres scénarios : ils retirent un pays d'une catégorie partout dans le rapport, jusqu'à ce que tu cliques sur « Effacer mes scénarios ».</li>
+        <li>Place continentale : la mieux classée d'un continent absent des 8 premiers (si les 5 continents sont représentés, ou s'il n'y a pas de candidat, la suivante au classement).</li>
+        <li>Non modélisés : places du pays hôte (USA), places d'universalité, réattributions tardives et éligibilité individuelle (contrôles, nombre minimal de compétitions).</li>
+      </ul>
+      <h3>Lecture de l'écart</h3>
+      <ul>
+        <li>« −7 kg » = il manque 7 kg pour égaler le total du 8<sup>e</sup> qualifié (à égalité, c'est celle qui a réalisé le total en premier qui passe devant).</li>
+        <li>L'échelle « % du seuil » permet de comparer les catégories légères et lourdes : 5 kg ne pèsent pas pareil en 53 kg et en +86 kg.</li>
+      </ul>
+    </div>
+    <p class="foot">Sources : IWF – Olympic Qualification Ranking LA28 (iwf.sport/la28-ranking) ; Totallympics – LA28 Qualification Tracker ; IOC/IWF – Qualification System LA28. Rapport généré le <span id="gen"></span>.</p>
+  </section>
+</main>
+<div class="tip" id="tip"></div>
+
+<script>
+/* ====================== DONNÉES ======================
+   Pour mettre à jour : remplacer le tableau "totals" de chaque athlète.
+   ex. {"name":"RIGAUD Garance","noc":"FRA","totals":[184,188]}  -> moyenne 186, 2 comp.
+   ===================================================== */
+const DATA = {"updated": "13/11/2026", "generated": "27/11/2026", "W": {"cats": ["53", "61", "69", "77", "86", "+86"], "rows": {"53": [{"name": "ZHANG Haiqin", "noc": "CHN", "totals": [221]}, {"name": "ULREY Miranda Eleanor", "noc": "USA", "totals": [220]}, {"name": "KIM So Hyon", "noc": "PRK", "totals": [214]}, {"name": "KHAMBAO Surodchana", "noc": "THA", "totals": [212]}, {"name": "RI Song Gum", "noc": "PRK", "totals": [211]}, {"name": "RAMOS Rosegie", "noc": "PHI", "totals": [211]}, {"name": "ZHAO Jinhong", "noc": "CHN", "totals": [207]}, {"name": "ABDULLAEVA Nigora", "noc": "UZB", "totals": [201]}, {"name": "CAMBEI Mihaela-Valentina", "noc": "ROU", "totals": [200]}, {"name": "YADAV Gyaneshwari", "noc": "IND", "totals": [198]}, {"name": "ORTIZ Dahiana", "noc": "DOM", "totals": [198]}, {"name": "LIN Cheng Jing", "noc": "TPE", "totals": [197]}, {"name": "ABE Nozomi", "noc": "JPN", "totals": [196]}, {"name": "OZKAN Cansel", "noc": "TUR", "totals": [194]}, {"name": "DE LA HERRAN MARTINEZ Andrea", "noc": "MEX", "totals": [193]}, {"name": "WIJAYANA Luluk Diana Tri", "noc": "INA", "totals": [193]}, {"name": "SUZUKI Rira", "noc": "JPN", "totals": [192]}, {"name": "STRATOUDAKI Maria", "noc": "GRE", "totals": [191]}, {"name": "ROSA FIGUEIREDO Nathasha", "noc": "BRA", "totals": [191]}, {"name": "NGUYEN HOAI Huong", "noc": "VIE", "totals": [190]}, {"name": "ECHANDIA ZARATE Katherin Oriana", "noc": "VEN", "totals": [190]}, {"name": "AMANOVA Ogulshat", "noc": "TKM", "totals": [189]}, {"name": "KATSIANIOVA Yuliya", "noc": "BLR", "totals": [189]}, {"name": "HUANG Yi-Chen", "noc": "TPE", "totals": [186]}, {"name": "FANG Wan-Ling", "noc": "TPE", "totals": [185]}, {"name": "KLARISA Juliana", "noc": "INA", "totals": [184]}, {"name": "RIGAUD Garance", "noc": "FRA", "totals": [184]}, {"name": "SANCHEZ FERRER Alba", "noc": "ESP", "totals": [183]}, {"name": "JACOBSEN Rebekka Tao", "noc": "NOR", "totals": [183]}, {"name": "KAEWNOI Natcha", "noc": "THA", "totals": [183]}, {"name": "NOVITSKAIA Kristina", "noc": "RUS", "totals": [182]}, {"name": "RAMOS Rose Jean", "noc": "PHI", "totals": [181]}, {"name": "MYJAK Malgorzata Katarzyna", "noc": "POL", "totals": [179]}, {"name": "MONASTERIO URBITARTE Malen", "noc": "ESP", "totals": [178]}, {"name": "ZHATKINA Elizaveta", "noc": "RUS", "totals": [177]}, {"name": "VONGHAJAK Naruemol", "noc": "THA", "totals": [177]}, {"name": "ROSA FIGUEIREDO Emily", "noc": "BRA", "totals": [172]}, {"name": "KAMNOEDSRI Khemika", "noc": "THA", "totals": [172]}, {"name": "ARVA Cintia Andrea", "noc": "HUN", "totals": [165]}, {"name": "ZAGORAC Radmila", "noc": "SRB", "totals": [165]}, {"name": "HENRY Irene Jane", "noc": "MAS", "totals": [164]}, {"name": "RANDAFIARISON Rosina", "noc": "MAD", "totals": [162]}, {"name": "STRZYKALA Mara", "noc": "LUX", "totals": [161]}, {"name": "TOUA Loa Dika", "noc": "PNG", "totals": [161]}, {"name": "DEIRERAGEA Jo-Beth", "noc": "NRU", "totals": [157]}, {"name": "GARCIA SUAREZ Macarena", "noc": "CHI", "totals": [154]}, {"name": "RAKOTONOELY TEendry Tsiky Mahay Tia", "noc": "MAD", "totals": [147]}, {"name": "ODUOR Janet Atieno", "noc": "KEN", "totals": [137]}, {"name": "TIAVINA ANDRIAMINTATSOA Fabia", "noc": "MAD", "totals": [131]}, {"name": "ALSHAREEFI Amal J", "noc": "KUW", "totals": [129]}, {"name": "ALHASHMI Zahra Faisal Hisain Yahya", "noc": "UAE", "totals": [110]}, {"name": "ALANEZI H Nourah", "noc": "KUW", "totals": [93]}], "61": [{"name": "PEI Xinyi", "noc": "CHN", "totals": [254]}, {"name": "YANG Liuyue", "noc": "CHN", "totals": [249]}, {"name": "PAK Jin Hae", "noc": "PRK", "totals": [243]}, {"name": "KUO Hsing-Chun", "noc": "TPE", "totals": [241]}, {"name": "MOSQUERA CACERES Karen Tatiana", "noc": "COL", "totals": [236]}, {"name": "ESTEP Katharine Emily", "noc": "USA", "totals": [234]}, {"name": "CHARRON Maude G", "noc": "CAN", "totals": [231]}, {"name": "KONOTOP Kamila", "noc": "UKR", "totals": [228]}, {"name": "OH Kwang Ok", "noc": "PRK", "totals": [227]}, {"name": "ANDO Elreen Ann", "noc": "PHI", "totals": [227]}, {"name": "YODSARN Suratwadee", "noc": "THA", "totals": [226]}, {"name": "SAETIA Thanaporn", "noc": "THA", "totals": [224]}, {"name": "MICHEL Maelyn Delia Angeline", "noc": "FRA", "totals": [220]}, {"name": "TASCHEREAU Ann Sophie", "noc": "CAN", "totals": [219]}, {"name": "SHCHAPANAVA Alina", "noc": "BLR", "totals": [217]}, {"name": "OZKAN Aysel", "noc": "TUR", "totals": [217]}, {"name": "BETEYOB Natasya", "noc": "INA", "totals": [217]}, {"name": "CHEN Guan-Ling", "noc": "TPE", "totals": [215]}, {"name": "TE Olga", "noc": "RUS", "totals": [215]}, {"name": "IVZHENKO Olha", "noc": "UKR", "totals": [214]}, {"name": "COTRUTA Andreea", "noc": "ROU", "totals": [214]}, {"name": "USHA Usha", "noc": "IND", "totals": [212]}, {"name": "ENDO Riri", "noc": "JPN", "totals": [212]}, {"name": "SERAM Nirupama Devi", "noc": "IND", "totals": [211]}, {"name": "IBRAHIMA Rebeka", "noc": "LAT", "totals": [211]}, {"name": "MAGISTRIS Lucrezia", "noc": "ITA", "totals": [209]}, {"name": "BECERRA ROMERO Jenifer Samanta", "noc": "ECU", "totals": [207]}, {"name": "FELIZ VASQUEZ Alicia", "noc": "DOM", "totals": [206]}, {"name": "GRIGORYAN Aleksandra", "noc": "ARM", "totals": [205]}, {"name": "FEMLIY Crystie Notte", "noc": "NRU", "totals": [205]}, {"name": "KERIMBAYEVA Shabnam", "noc": "TKM", "totals": [201]}, {"name": "AGRAIT CALO Issi Massei", "noc": "PUR", "totals": [201]}, {"name": "LOPEZ GONZALEZ Joseline", "noc": "MEX", "totals": [199]}, {"name": "KUSTERER Sabine Beate", "noc": "LUX", "totals": [198]}, {"name": "HONCHAROVA Veronika", "noc": "AUT", "totals": [197]}, {"name": "MEGO CONTRERAS Shoely Mabel", "noc": "PER", "totals": [194]}, {"name": "HARVEY Rose", "noc": "CAN", "totals": [192]}, {"name": "SATO Waka", "noc": "JPN", "totals": [192]}, {"name": "ILINA Natalia", "noc": "RUS", "totals": [191]}, {"name": "KETILSDOTTIR Katla Bjoerk", "noc": "ISL", "totals": [189]}, {"name": "VANDENABEELE Annelien", "noc": "BEL", "totals": [188]}, {"name": "SCHUILWERVE Marlous", "noc": "NED", "totals": [182]}, {"name": "BERGLUND Irma Donna Wiktoria", "noc": "SWE", "totals": [175]}, {"name": "COFFEY O CONNOR Molly", "noc": "IRL", "totals": [175]}, {"name": "FAJRESLAM Maha", "noc": "MAR", "totals": [172]}, {"name": "ALMADANI Mai Ahmad Essa Ahmad", "noc": "UAE", "totals": [155]}, {"name": "CHENG Ching To", "noc": "HKG", "totals": [152]}, {"name": "KAMSHAD Alzahraa M N A", "noc": "KUW", "totals": [133]}, {"name": "ALKANDARI Anwar S", "noc": "KUW", "totals": [118]}, {"name": "BOGHAITH Danah J", "noc": "KUW", "totals": [115]}], "69": [{"name": "SONG Kuk Hyang", "noc": "PRK", "totals": [275]}, {"name": "RI Suk", "noc": "PRK", "totals": [259]}, {"name": "RODRIGUEZ QUINTERO Julieth Alejandra", "noc": "COL", "totals": [245]}, {"name": "VALODZKA Siuzanna", "noc": "BLR", "totals": [244]}, {"name": "IBANEZ Emily", "noc": "KOS", "totals": [240]}, {"name": "MATIAS MARCIAL Fransheska Mari", "noc": "DOM", "totals": [240]}, {"name": "GUSALOVA Zarina", "noc": "RUS", "totals": [239]}, {"name": "SIMONEAU Charlotte", "noc": "CAN", "totals": [238]}, {"name": "ABDELTAWWAB Roufida Fathi Taha", "noc": "EGY", "totals": [238]}, {"name": "KARIMI Reihaneh", "noc": "IRI", "totals": [236]}, {"name": "SEGURA GRUESO Ingrid Vanesa", "noc": "BRN", "totals": [233]}, {"name": "CHEN Wen-Huei", "noc": "TPE", "totals": [232]}, {"name": "GUNGOR Nuray", "noc": "TUR", "totals": [231]}, {"name": "PAREDES ARREAGA Bella Nancy", "noc": "ECU", "totals": [230]}, {"name": "RENGIFO CHIRINOS Claudia Alejandra", "noc": "VEN", "totals": [230]}, {"name": "SCHWEIZER Lisa Marie", "noc": "GER", "totals": [229]}, {"name": "MIYAGOE Yui", "noc": "JPN", "totals": [228]}, {"name": "ARRASATE YARNOZ Naroa", "noc": "ESP", "totals": [226]}, {"name": "SINISTERRA TORRES Yenny", "noc": "COL", "totals": [226]}, {"name": "ENKILEDA Carja", "noc": "ALB", "totals": [223]}, {"name": "MACROHON Kristel", "noc": "PHI", "totals": [223]}, {"name": "AMANOVA Medine", "noc": "TKM", "totals": [222]}, {"name": "HAYMAN Nya Phebe", "noc": "AUS", "totals": [221]}, {"name": "SEGAWA Runa", "noc": "JPN", "totals": [221]}, {"name": "DAVIES Sarah", "noc": "GBR", "totals": [220]}, {"name": "MAISEYEVICH Dziyana", "noc": "BLR", "totals": [219]}, {"name": "SELEMAIA Olivia Shalom", "noc": "NZL", "totals": [219]}, {"name": "GOMEZ VALDIVIA Janeth", "noc": "MEX", "totals": [218]}, {"name": "AFRIZA Indah", "noc": "INA", "totals": [217]}, {"name": "ASHWORTH Alexis", "noc": "CAN", "totals": [216]}, {"name": "BOLDBAATAR Khongorzul", "noc": "MGL", "totals": [214]}, {"name": "ROSHER Madeline", "noc": "GBR", "totals": [212]}, {"name": "MARTINEZ ANASAGASTI Garoa", "noc": "ESP", "totals": [211]}, {"name": "CELIS GUTIERREZ Constanza", "noc": "CHI", "totals": [208]}, {"name": "JAKAITE Lijana", "noc": "LTU", "totals": [204]}, {"name": "FESOLAI Sienna Taema", "noc": "NZL", "totals": [202]}, {"name": "TIMMERMANS Myrthe", "noc": "NED", "totals": [201]}, {"name": "MCMONAGLE Gina", "noc": "IRL", "totals": [200]}, {"name": "CRYMBLE Hannah", "noc": "IRL", "totals": [198]}, {"name": "ECH-CHACHOUIY Ech-Chaibia", "noc": "MAR", "totals": [196]}, {"name": "SIM Rachelle", "noc": "SGP", "totals": [188]}, {"name": "TALIE CLARIS Turanivalu", "noc": "FIJ", "totals": [182]}, {"name": "KERUBO Mercy", "noc": "KEN", "totals": [174]}], "77": [{"name": "YANG Qiuxia", "noc": "CHN", "totals": [265]}, {"name": "PENG Cuiting", "noc": "CHN", "totals": [262]}, {"name": "AHMED Sara Samir Elsayed Mohamed", "noc": "EGY", "totals": [258]}, {"name": "MENA MOSQUERA Maria Fernanda", "noc": "COL", "totals": [254]}, {"name": "KUZMINOVA Varvara", "noc": "RUS", "totals": [253]}, {"name": "SANCHEZ PERINAN Mari Leivis", "noc": "COL", "totals": [252]}, {"name": "ROGERS Martha Ann", "noc": "USA", "totals": [251]}, {"name": "ROMANOVA Anastasiia", "noc": "RUS", "totals": [246]}, {"name": "YLISOINI Anna Janette Tellervo", "noc": "FIN", "totals": [245]}, {"name": "FUENTES ZAVALA Aremi", "noc": "MEX", "totals": [241]}, {"name": "NASCIMENTO AMARO Laura", "noc": "BRA", "totals": [239]}, {"name": "KIM Iseul", "noc": "KOR", "totals": [238]}, {"name": "GONZALEZ VELAZQUEZ Emmy Lizette", "noc": "MEX", "totals": [237]}, {"name": "KHORAVA Nana", "noc": "GEO", "totals": [235]}, {"name": "BROWN Isabella Beatrice", "noc": "GBR", "totals": [233]}, {"name": "KAKAMYRADOVA Gulalek", "noc": "TKM", "totals": [232]}, {"name": "NAUMAVA Darya", "noc": "BLR", "totals": [231]}, {"name": "SERRANO Daiana", "noc": "DOM", "totals": [229]}, {"name": "ZHUMAGALI Ayanat", "noc": "KAZ", "totals": [227]}, {"name": "LOWIK Nikki Merel Elisabeth", "noc": "NED", "totals": [224]}, {"name": "GOLD Celia Henna", "noc": "ISR", "totals": [222]}, {"name": "BRAZAITE Gintare", "noc": "LTU", "totals": [221]}, {"name": "BEAUDOIN Rose", "noc": "CAN", "totals": [218]}, {"name": "ZIELINSKA Weronika", "noc": "POL", "totals": [216]}, {"name": "JERABKOVA Simona", "noc": "CZE", "totals": [212]}, {"name": "STEFANSDOTTIR Gudny Bjork", "noc": "ISL", "totals": [211]}, {"name": "NOVAKOVA Eliska", "noc": "CZE", "totals": [209]}, {"name": "TOLSTRUP Laura Vest", "noc": "DEN", "totals": [208]}, {"name": "GERNSOE Caroline", "noc": "DEN", "totals": [207]}, {"name": "GAVRAN Ivona", "noc": "CRO", "totals": [181]}, {"name": "SAUNDERS Kaitlin", "noc": "IRL", "totals": [180]}, {"name": "THOMAS Kia T Nique", "noc": "ISV", "totals": [168]}, {"name": "BOJUBARAH J Maryam", "noc": "KUW", "totals": [95]}], "86": [{"name": "LIAO Guifang", "noc": "CHN", "totals": [291]}, {"name": "MARUSHCHAK Alina", "noc": "BRN", "totals": [272]}, {"name": "MEJIA PEGUERO Yudelina", "noc": "DOM", "totals": [266]}, {"name": "NICHOLSON Ella", "noc": "USA", "totals": [265]}, {"name": "RUSTAMOVA Anamjan", "noc": "TKM", "totals": [264]}, {"name": "KIM Suhyeon", "noc": "KOR", "totals": [258]}, {"name": "NGAKE Madias Dodo Nzesso", "noc": "GBR", "totals": [253]}, {"name": "POGHOSYAN Emma", "noc": "ARM", "totals": [249]}, {"name": "ADASHBAEVA Rigina", "noc": "UZB", "totals": [248]}, {"name": "HERNANDEZ LIZARRAGA Mairyn Vanessa", "noc": "MEX", "totals": [247]}, {"name": "JAMALI GALEH Yekta", "noc": "GER", "totals": [246]}, {"name": "NAGASHIMA Wakana", "noc": "JPN", "totals": [244]}, {"name": "FEGUE Marie Josephe", "noc": "FRA", "totals": [243]}, {"name": "DOMBROVSKA Iryna", "noc": "UKR", "totals": [243]}, {"name": "MURGVLIANI Mariam", "noc": "GEO", "totals": [239]}, {"name": "NAKAJIMA Motoka", "noc": "JPN", "totals": [236]}, {"name": "GRUZDOVA Mariia", "noc": "RUS", "totals": [234]}, {"name": "HORMAVIRTA Minni Maria Alexandra", "noc": "FIN", "totals": [232]}, {"name": "JENSEN Anne Sofie Vejsgaard", "noc": "DEN", "totals": [231]}, {"name": "CAN Busra", "noc": "TUR", "totals": [231]}, {"name": "NACAGILEVU Litia Sipola", "noc": "NZL", "totals": [230]}, {"name": "GADELIA Natia", "noc": "GEO", "totals": [230]}, {"name": "SUVONOVA Nigora", "noc": "UZB", "totals": [230]}, {"name": "LKHAGVAJAV Bolortuya", "noc": "MGL", "totals": [226]}, {"name": "LO Ying-Yuan", "noc": "TPE", "totals": [221]}, {"name": "MITYKO Veronika", "noc": "HUN", "totals": [220]}, {"name": "SENICOVA Nikola", "noc": "SVK", "totals": [217]}, {"name": "PRITCHARD LOLO Ajah", "noc": "VAN", "totals": [207]}, {"name": "ENOCK Rachel Achieng", "noc": "KEN", "totals": [199]}, {"name": "RODRIGUES Ana Rita", "noc": "POR", "totals": [194]}], "+86": [{"name": "LI Yan", "noc": "CHN", "totals": [317]}, {"name": "PARK Hyejeong", "noc": "KOR", "totals": [286]}, {"name": "KIM Hyoeon", "noc": "KOR", "totals": [277]}, {"name": "PEREZ REVERON Naryury Alexandra", "noc": "VEN", "totals": [270]}, {"name": "WANG Ling-Chen", "noc": "TPE", "totals": [270]}, {"name": "KOVALCHUK Lyubov", "noc": "KAZ", "totals": [263]}, {"name": "SARRIA RUIZ Marifelix", "noc": "CUB", "totals": [261]}, {"name": "JUSTINO DE LIMA Taiane", "noc": "BRA", "totals": [260]}, {"name": "ELSAYED Rahma Ahmed Abdelrazek Hassan", "noc": "EGY", "totals": [259]}, {"name": "THEISEN LAPPEN Mary Anne", "noc": "USA", "totals": [258]}, {"name": "SANTANA PEGUERO Crismery Dominga", "noc": "DOM", "totals": [257]}, {"name": "THILGES Caitlin", "noc": "USA", "totals": [257]}, {"name": "RODRIGUEZ LUGO Adbeel Noemi", "noc": "MEX", "totals": [256]}, {"name": "KISIL Valentyna", "noc": "UKR", "totals": [250]}, {"name": "SITI AQILAH Farhana Binti Draman", "noc": "MAS", "totals": [250]}, {"name": "SUREN Tuana", "noc": "TUR", "totals": [249]}, {"name": "LOVE Etta Mae", "noc": "CAN", "totals": [245]}, {"name": "JIMENEZ CAZARES Laura Anahi", "noc": "MEX", "totals": [245]}, {"name": "PEDERSEN Aurelia Rebekka", "noc": "DEN", "totals": [244]}, {"name": "ZEMBOVA Lenka", "noc": "SVK", "totals": [229]}, {"name": "FISCHER Sarah", "noc": "AUT", "totals": [227]}, {"name": "AGUSTSDOTTIR Erla", "noc": "ISL", "totals": [224]}, {"name": "GENDENDAMBA Chinbolor", "noc": "MGL", "totals": [221]}, {"name": "JONSDOTTIR Fridny Fjola", "noc": "ISL", "totals": [220]}, {"name": "BATBAYAR Enkhjin", "noc": "MGL", "totals": [218]}, {"name": "SEDA Pavlina", "noc": "CZE", "totals": [211]}, {"name": "DOMONATANI Leyna-May T R", "noc": "FIJ", "totals": [206]}, {"name": "ONGONGA Juliana Anyango", "noc": "KEN", "totals": [184]}]}, "bestLifter": {"name": "PEI Xinyi", "noc": "CHN"}}, "M": {"cats": ["65", "75", "85", "95", "110", "+110"], "rows": {"65": [{"name": "PAK Myong Jin", "noc": "PRK", "totals": [331]}, {"name": "OZBEK Muhammed Furkan", "noc": "TUR", "totals": [330]}, {"name": "MORRIS Hampton Miller", "noc": "USA", "totals": [328]}, {"name": "DING Hongjie", "noc": "CHN", "totals": [325]}, {"name": "TRAN Minh Tri", "noc": "VIE", "totals": [316]}, {"name": "HE Yueji", "noc": "CHN", "totals": [315]}, {"name": "SAPUTRA Ricko", "noc": "INA", "totals": [306]}, {"name": "MOSQUERA VALENCIA Francisco Antonio", "noc": "COL", "totals": [305]}, {"name": "YANG Yang", "noc": "CHN", "totals": [304]}, {"name": "IRAWAN Eko Yuli", "noc": "INA", "totals": [301]}, {"name": "PANG Un Chol", "noc": "PRK", "totals": [300]}, {"name": "PAK In Song", "noc": "PRK", "totals": [300]}, {"name": "NGUYEN Thanh Duy", "noc": "VIE", "totals": [296]}, {"name": "SATO Kotaro", "noc": "JPN", "totals": [295]}, {"name": "LUGO RODRIGUEZ Wilkeinner Nahun", "noc": "VEN", "totals": [294]}, {"name": "CHEN Wang-Heng", "noc": "TPE", "totals": [293]}, {"name": "MUNOZ MARTINEZ Jonathan Antonio", "noc": "MEX", "totals": [291]}, {"name": "KINGUE MATAM Bernardin Ledoux", "noc": "FRA", "totals": [290]}, {"name": "MASSIDDA Sergio", "noc": "ITA", "totals": [290]}, {"name": "YOUN Yeowon", "noc": "KOR", "totals": [289]}, {"name": "CHOLAKYAN Garnik", "noc": "ARM", "totals": [285]}, {"name": "SHARKOV Albert", "noc": "RUS", "totals": [282]}, {"name": "K Duong", "noc": "VIE", "totals": [281]}, {"name": "CARRAZCO CETZ Herseleid Antonio", "noc": "MEX", "totals": [280]}, {"name": "VASQUEZ MORALES Orlando Antonio", "noc": "NCA", "totals": [279]}, {"name": "ERDOGAN Yigit", "noc": "TUR", "totals": [277]}, {"name": "AYKUN Burak", "noc": "TUR", "totals": [275]}, {"name": "KALITIT Ali Majeed M", "noc": "KSA", "totals": [275]}, {"name": "GARCIA BRITO Luis Alberto", "noc": "DOM", "totals": [275]}, {"name": "BARU Morea", "noc": "PNG", "totals": [275]}, {"name": "ALJASIM AQEEL Abdullah A", "noc": "KSA", "totals": [274]}, {"name": "HIRAI Kaito", "noc": "JPN", "totals": [266]}, {"name": "KAO Chan-Hung", "noc": "TPE", "totals": [263]}, {"name": "CRISTOBAL Leowell Ladringan", "noc": "NMI", "totals": [258], "ne": true}, {"name": "RAMIARIMANANA Jean Elariont Ricardo", "noc": "MAD", "totals": [257]}, {"name": "ODIKADZE Giga", "noc": "GEO", "totals": [255]}, {"name": "RAKOTOMANDIMBY Havotriniaina Joseph", "noc": "MAD", "totals": [235]}, {"name": "WAKANIBUA Apakuki Tabuwaiwai", "noc": "FIJ", "totals": [220]}, {"name": "ALOTAIBI Fahad H T H", "noc": "KUW", "totals": [216]}, {"name": "ALOTAIBI Mohammad H", "noc": "KUW", "totals": [206]}, {"name": "MOYENGWA Jomson", "noc": "BOT", "totals": [165]}], "75": [{"name": "RI Ryong Hyon", "noc": "PRK", "totals": [365]}, {"name": "ABDULLAH Rahmat Erwin", "noc": "INA", "totals": [359]}, {"name": "PAK Pyol", "noc": "PRK", "totals": [355]}, {"name": "WICHUMA Weeraphon", "noc": "THA", "totals": [355]}, {"name": "MONTES HURTADO Hugo Fernando", "noc": "COL", "totals": [346]}, {"name": "RI Won Ju", "noc": "PRK", "totals": [343]}, {"name": "MIYAMOTO Masanori", "noc": "JPN", "totals": [343]}, {"name": "SON Hyeonho", "noc": "KOR", "totals": [341]}, {"name": "JUMABAYEV Didarbek", "noc": "TKM", "totals": [340]}, {"name": "HE Baozhen", "noc": "CHN", "totals": [339]}, {"name": "PAPOU Yahor", "noc": "BLR", "totals": [337]}, {"name": "GARAEV Zulfat", "noc": "RUS", "totals": [336]}, {"name": "REYIMOV Bektimur", "noc": "TKM", "totals": [335]}, {"name": "GRIMSLAND Ryan Henry", "noc": "USA", "totals": [334]}, {"name": "KAHRIMAN Kaan", "noc": "TUR", "totals": [334]}, {"name": "GINNAN Edward James", "noc": "USA", "totals": [332]}, {"name": "DELOS SANTOS Albert Ian", "noc": "PHI", "totals": [331]}, {"name": "KHREBTOV Petr", "noc": "KAZ", "totals": [331]}, {"name": "ARANGO MENDEZ Reinner Josue", "noc": "VEN", "totals": [330]}, {"name": "CHIANG Tsung-Han", "noc": "TPE", "totals": [330]}, {"name": "DONOSE Tiberiu Ionut", "noc": "ROU", "totals": [327]}, {"name": "REYES VIDAL Jair Abimelet", "noc": "ECU", "totals": [326]}, {"name": "GUTU Roberto", "noc": "GER", "totals": [326]}, {"name": "NASAR Ahmed", "noc": "EGY", "totals": [325]}, {"name": "LAZUGA Konrad", "noc": "POL", "totals": [324]}, {"name": "PETROV Sergei", "noc": "RUS", "totals": [320]}, {"name": "ANDRIATSITOHAINA Tojonirina Alain", "noc": "MAD", "totals": [315]}, {"name": "MURRAY Christopher John", "noc": "GBR", "totals": [312]}, {"name": "MOSES Ezekiel", "noc": "NRU", "totals": [310]}, {"name": "CARES VALDES Sergio Andres", "noc": "CHI", "totals": [296]}, {"name": "KARA Engin", "noc": "TUR", "totals": [296]}, {"name": "MCGROGAN Harrison", "noc": "IRL", "totals": [291]}, {"name": "TODOROVIC Nikola", "noc": "CRO", "totals": [282]}, {"name": "NOVKO Ivan", "noc": "CRO", "totals": [262]}, {"name": "CANDRA Roy Joydev", "noc": "BAN", "totals": [252]}], "85": [{"name": "ELSAYED ABDELRAHMAN Mohamed Younes", "noc": "EGY", "totals": [390]}, {"name": "LOPEZ LOPEZ Yeison", "noc": "COL", "totals": [387]}, {"name": "LEI Jiangqing", "noc": "CHN", "totals": [382]}, {"name": "CHURKIN Alexey", "noc": "KAZ", "totals": [378]}, {"name": "RO Kwang Ryol", "noc": "PRK", "totals": [378]}, {"name": "CHEN Shunnan", "noc": "CHN", "totals": [374]}, {"name": "ROBU Marin", "noc": "MDA", "totals": [373]}, {"name": "ZAFARJONOV Sarvarbek", "noc": "UZB", "totals": [364]}, {"name": "BEIRANVAND Abdollah", "noc": "IRI", "totals": [363]}, {"name": "MSKHALADZE Zurab", "noc": "GEO", "totals": [362]}, {"name": "RODRIGUEZ Angel", "noc": "VEN", "totals": [361]}, {"name": "ALMAMMADOV Ravin", "noc": "AZE", "totals": [360]}, {"name": "JAVADI ALIABADI Mir Mostafa", "noc": "IRI", "totals": [360]}, {"name": "TORAYEV Gaygysyz", "noc": "TKM", "totals": [358]}, {"name": "KIM Sungmin", "noc": "KOR", "totals": [355]}, {"name": "YEMBERDI Yedige", "noc": "KAZ", "totals": [355]}, {"name": "AZUMA Rakuei", "noc": "JPN", "totals": [348]}, {"name": "CAHOY Caden Taiyo", "noc": "USA", "totals": [348]}, {"name": "SEROBIAN Gevorg", "noc": "RUS", "totals": [347]}, {"name": "MUELLER Lucas", "noc": "GER", "totals": [347]}, {"name": "KARAPETYAN Andranik", "noc": "BIH", "totals": [346]}, {"name": "HARUTYUNYAN Rafik", "noc": "ARM", "totals": [345]}, {"name": "POGHOSYAN Martin", "noc": "ARM", "totals": [337]}, {"name": "HSIEH Meng-En", "noc": "TPE", "totals": [336]}, {"name": "MUHAMMAD Erry Hidayat", "noc": "MAS", "totals": [335]}, {"name": "GREFA VARGAS Neiser Javier", "noc": "ECU", "totals": [335]}, {"name": "SUEPSUAN Natthawut", "noc": "THA", "totals": [331]}, {"name": "GONZALEZ AYUSO Javier", "noc": "ESP", "totals": [330]}, {"name": "KACINSKAS Irmantas", "noc": "LTU", "totals": [321]}, {"name": "MCTAGGART Cameron David", "noc": "NZL", "totals": [320]}, {"name": "MARECEK Petr", "noc": "CZE", "totals": [315]}, {"name": "SUHAREVS Ritvars", "noc": "LAT", "totals": [308]}, {"name": "LOH Yuan Yee", "noc": "SGP", "totals": [306]}, {"name": "DARSIGNY Shad", "noc": "CAN", "totals": [306]}, {"name": "FUNAKI Uaealesi", "noc": "TGA", "totals": [294]}, {"name": "SVERRISSON Bergur", "noc": "ISL", "totals": [293]}, {"name": "BALUSHI Issa Rajab Mohammed Al Balushi", "noc": "UAE", "totals": [290]}, {"name": "RAHIM Md", "noc": "BAN", "totals": [270]}, {"name": "SHAW Daniel Zackariah Anthony", "noc": "FIJ", "totals": [270]}, {"name": "ATETE Franklin", "noc": "KEN", "totals": [255]}, {"name": "ALOTAIBI Khallaf B", "noc": "KUW", "totals": [200]}], "95": [{"name": "NASAR Karlos May", "noc": "BUL", "totals": [415]}, {"name": "ADILETULY Nurgissa", "noc": "KAZ", "totals": [399]}, {"name": "ALIPOUR Ali", "noc": "IRI", "totals": [396]}, {"name": "QIAN Feixiang", "noc": "CHN", "totals": [385]}, {"name": "LEE Seongwon", "noc": "KOR", "totals": [385]}, {"name": "JAJVANI Goga", "noc": "GEO", "totals": [375]}, {"name": "TOSHTEMIROV Mukhammadkodir", "noc": "UZB", "totals": [373]}, {"name": "WON Jongbeom", "noc": "KOR", "totals": [373]}, {"name": "ROSTAMI Kianoush", "noc": "KOS", "totals": [371]}, {"name": "VALLENILLA SANCHEZ Keydomar Giovanni", "noc": "VEN", "totals": [370]}, {"name": "ZAREI Hamidreza", "noc": "IRI", "totals": [367]}, {"name": "ALBORNOZ QUINTO Jokser Manuel", "noc": "BRN", "totals": [365]}, {"name": "ELBAKH Fares Ibrahim E H", "noc": "QAT", "totals": [365]}, {"name": "DZHANKHOTOV Ramazan", "noc": "RUS", "totals": [363]}, {"name": "KOLECKI Daniel Szymon", "noc": "POL", "totals": [362]}, {"name": "EZZEDDIN Alghafeer", "noc": "UAE", "totals": [360]}, {"name": "HOVHANNISYAN Davit", "noc": "ARM", "totals": [360]}, {"name": "NISHIKAWA Masashi", "noc": "JPN", "totals": [360]}, {"name": "LOAIZA MEDINA Mauricio Osvaldo", "noc": "VEN", "totals": [360]}, {"name": "DOMBROVSKYI Maksym", "noc": "UKR", "totals": [356]}, {"name": "MEZINSKIS Armands", "noc": "LAT", "totals": [353]}, {"name": "GARCES FRANCO Oscar Andres", "noc": "COL", "totals": [353]}, {"name": "ASANIDZE Saba", "noc": "GEO", "totals": [351]}, {"name": "ERTJAN Kofsha", "noc": "ALB", "totals": [350]}, {"name": "RAMOS CHAIRES Jonathan David", "noc": "MEX", "totals": [348]}, {"name": "VASILONOKS Arturs", "noc": "LAT", "totals": [347]}, {"name": "HUANG Pin-Hsun", "noc": "TPE", "totals": [346]}, {"name": "SANTAVY Bradyn James", "noc": "CAN", "totals": [345]}, {"name": "GUADAMUD PICO Erik Ismael", "noc": "ESP", "totals": [343]}, {"name": "KORDUSAS Lukas", "noc": "LTU", "totals": [341]}, {"name": "BELLEMARRE Alex", "noc": "CAN", "totals": [340]}, {"name": "IUDIN Ilia", "noc": "RUS", "totals": [340]}, {"name": "FEKECS Szilard", "noc": "HUN", "totals": [331]}, {"name": "SAXTON Oliver Riley", "noc": "AUS", "totals": [330]}, {"name": "ITSIMAERA Kyle Franklin", "noc": "NRU", "totals": [290]}, {"name": "GORDON Adam", "noc": "JAM", "totals": [271]}, {"name": "SAID Will Murat", "noc": "AFG", "totals": [255]}], "110": [{"name": "DJURAEV Akbar", "noc": "UZB", "totals": [432]}, {"name": "NASIRI Alireza", "noc": "IRI", "totals": [418]}, {"name": "MATYAKUBOV Shahzadbek", "noc": "TKM", "totals": [417]}, {"name": "LAURET RODRIGUEZ Luis Manuel", "noc": "ROU", "totals": [416]}, {"name": "CHEN Po-Jen", "noc": "TPE", "totals": [410]}, {"name": "LIU Huanhua", "noc": "CHN", "totals": [405]}, {"name": "FERGUSON Kolbi Malik Kwame", "noc": "USA", "totals": [397]}, {"name": "ANTROPOV Artyom", "noc": "KAZ", "totals": [393]}, {"name": "TEBLOEV Sarmat", "noc": "RUS", "totals": [392]}, {"name": "VIKINGSSON SJOEBLOM Joen Carl Erik", "noc": "SWE", "totals": [390]}, {"name": "ELBASYOUNI AHMED Gamal Mohamed Elmetwall", "noc": "EGY", "totals": [390]}, {"name": "MOEINI SEDEH Alireza", "noc": "IRI", "totals": [388]}, {"name": "MOCHIDA Ryunosuke", "noc": "JPN", "totals": [385]}, {"name": "VEKUA Gurami", "noc": "GEO", "totals": [380]}, {"name": "RAINIBOGI Taniela Tuisuva", "noc": "FIJ", "totals": [375]}, {"name": "TCHATCHET II Cyrille Fagat", "noc": "GBR", "totals": [371]}, {"name": "KOLAR Josef", "noc": "CZE", "totals": [366]}, {"name": "MEDINA ANDUEZA Josue Said", "noc": "MEX", "totals": [365]}, {"name": "MUGURDUMOV Artur", "noc": "ISR", "totals": [356]}, {"name": "VIERA ESPINOZA Hernan Moises", "noc": "PER", "totals": [344]}, {"name": "GINEIKIS Neilas", "noc": "LTU", "totals": [341]}, {"name": "SUNDH Victor Arvid", "noc": "SWE", "totals": [335]}, {"name": "KAMANDE Eric", "noc": "KEN", "totals": [242]}], "+110": [{"name": "RUBAIAWI Ali Ammar Yusur", "noc": "IRQ", "totals": [466]}, {"name": "YOUSEFI Alireza", "noc": "IRI", "totals": [458]}, {"name": "LALAYAN Varazdat", "noc": "ARM", "totals": [457]}, {"name": "DAVOUDI Ali", "noc": "IRI", "totals": [452]}, {"name": "VAGAITSEV Daniil", "noc": "RUS", "totals": [431]}, {"name": "TARANENKO Bohdan", "noc": "UKR", "totals": [422]}, {"name": "AMRIDDINOV Sharofiddin", "noc": "UZB", "totals": [416]}, {"name": "HWANG Wooman", "noc": "KOR", "totals": [415]}, {"name": "CERRO CASTILLO Rafael De Jesus", "noc": "COL", "totals": [415]}, {"name": "SONG Yeonghwan", "noc": "KOR", "totals": [411]}, {"name": "WILLIAMS Aaron", "noc": "USA", "totals": [405]}, {"name": "PRYLYPKO Vladyslav", "noc": "UKR", "totals": [404]}, {"name": "DONG Bing-Cheng", "noc": "TPE", "totals": [403]}, {"name": "HOLME Ragnar Gamlestoel", "noc": "NOR", "totals": [394]}, {"name": "ALNAJJAR M Moayad M", "noc": "UAE", "totals": [387]}, {"name": "SAWANOBORI Kentaro", "noc": "JPN", "totals": [385]}, {"name": "KUCERA Kamil", "noc": "CZE", "totals": [381]}, {"name": "STONKUS Karolis", "noc": "LTU", "totals": [380]}, {"name": "LOVEPREET Singh", "noc": "IND", "totals": [375]}, {"name": "BIZAMA CONEJERO Alonso Javier", "noc": "CHI", "totals": [373]}, {"name": "SAADI MONROY Karim Alejandro", "noc": "MEX", "totals": [370]}, {"name": "JIN Cheng", "noc": "TPE", "totals": [360]}, {"name": "KESKITALO Hanno Matias", "noc": "FIN", "totals": [345]}, {"name": "OTTOSSON Hugo Harald", "noc": "SWE", "totals": [340]}, {"name": "NOWLAN ROONEY Cian", "noc": "IRL", "totals": [340]}, {"name": "MANUMUA JR Sikoti", "noc": "TGA", "totals": [325]}]}, "bestLifter": {"name": "ELSAYED ABDELRAHMAN Mohamed Younes", "noc": "EGY"}}};
+
+const CONT = {"AFR":"Afrique","AM":"Amériques","ASIE":"Asie","EUR":"Europe","OCE":"Océanie"};
+const NOC_CONT = {"AFG": "ASIE", "ALB": "EUR", "ARM": "EUR", "AUS": "OCE", "AUT": "EUR", "AZE": "EUR", "BAN": "ASIE", "BEL": "EUR", "BIH": "EUR", "BLR": "EUR", "BOT": "AFR", "BRA": "AM", "BRN": "ASIE", "BUL": "EUR", "CAN": "AM", "CHI": "AM", "CHN": "ASIE", "COL": "AM", "CRO": "EUR", "CUB": "AM", "CZE": "EUR", "DEN": "EUR", "DOM": "AM", "ECU": "AM", "EGY": "AFR", "ESP": "EUR", "FIJ": "OCE", "FIN": "EUR", "FRA": "EUR", "GBR": "EUR", "GEO": "EUR", "GER": "EUR", "GRE": "EUR", "HKG": "ASIE", "HUN": "EUR", "INA": "ASIE", "IND": "ASIE", "IRI": "ASIE", "IRL": "EUR", "IRQ": "ASIE", "ISL": "EUR", "ISR": "EUR", "ISV": "AM", "ITA": "EUR", "JAM": "AM", "JPN": "ASIE", "KAZ": "ASIE", "KEN": "AFR", "KOR": "ASIE", "KOS": "EUR", "KSA": "ASIE", "KUW": "ASIE", "LAT": "EUR", "LTU": "EUR", "LUX": "EUR", "MAD": "AFR", "MAR": "AFR", "MAS": "ASIE", "MDA": "EUR", "MEX": "AM", "MGL": "ASIE", "NCA": "AM", "NED": "EUR", "NMI": "OCE", "NOR": "EUR", "NRU": "OCE", "NZL": "OCE", "PER": "AM", "PHI": "ASIE", "PNG": "OCE", "POL": "EUR", "POR": "EUR", "PRK": "ASIE", "PUR": "AM", "QAT": "ASIE", "ROU": "EUR", "RUS": "EUR", "SGP": "ASIE", "SRB": "EUR", "SVK": "EUR", "SWE": "EUR", "TGA": "OCE", "THA": "ASIE", "TKM": "ASIE", "TPE": "ASIE", "TUR": "EUR", "UAE": "ASIE", "UKR": "EUR", "USA": "AM", "UZB": "ASIE", "VAN": "OCE", "VEN": "AM", "VIE": "ASIE"};
+const NOC_ISO = {"AFG": "af", "ALB": "al", "ARM": "am", "AUS": "au", "AUT": "at", "AZE": "az", "BAN": "bd", "BEL": "be", "BIH": "ba", "BLR": "by", "BOT": "bw", "BRA": "br", "BRN": "bh", "BUL": "bg", "CAN": "ca", "CHI": "cl", "CHN": "cn", "COL": "co", "CRO": "hr", "CUB": "cu", "CZE": "cz", "DEN": "dk", "DOM": "do", "ECU": "ec", "EGY": "eg", "ESP": "es", "FIJ": "fj", "FIN": "fi", "FRA": "fr", "GBR": "gb", "GEO": "ge", "GER": "de", "GRE": "gr", "HKG": "hk", "HUN": "hu", "INA": "id", "IND": "in", "IRI": "ir", "IRL": "ie", "IRQ": "iq", "ISL": "is", "ISR": "il", "ISV": "vi", "ITA": "it", "JAM": "jm", "JPN": "jp", "KAZ": "kz", "KEN": "ke", "KOR": "kr", "KOS": "xk", "KSA": "sa", "KUW": "kw", "LAT": "lv", "LTU": "lt", "LUX": "lu", "MAD": "mg", "MAR": "ma", "MAS": "my", "MDA": "md", "MEX": "mx", "MGL": "mn", "NCA": "ni", "NED": "nl", "NMI": "mp", "NOR": "no", "NRU": "nr", "NZL": "nz", "PER": "pe", "PHI": "ph", "PNG": "pg", "POL": "pl", "POR": "pt", "PRK": "kp", "PUR": "pr", "QAT": "qa", "ROU": "ro", "RUS": "ru", "SGP": "sg", "SRB": "rs", "SVK": "sk", "SWE": "se", "TGA": "to", "THA": "th", "TKM": "tm", "TPE": "tw", "TUR": "tr", "UAE": "ae", "UKR": "ua", "USA": "us", "UZB": "uz", "VAN": "vu", "VEN": "ve", "VIE": "vn"};
+const NOC_NAME = {"AFG": "Afghanistan", "ALB": "Albanie", "ARM": "Arménie", "AUS": "Australie", "AUT": "Autriche", "AZE": "Azerbaïdjan", "BAN": "Bangladesh", "BEL": "Belgique", "BIH": "Bosnie-Herzégovine", "BLR": "Biélorussie", "BOT": "Botswana", "BRA": "Brésil", "BRN": "Bahreïn", "BUL": "Bulgarie", "CAN": "Canada", "CHI": "Chili", "CHN": "Chine", "COL": "Colombie", "CRO": "Croatie", "CUB": "Cuba", "CZE": "Tchéquie", "DEN": "Danemark", "DOM": "Rép. dominicaine", "ECU": "Équateur", "EGY": "Égypte", "ESP": "Espagne", "FIJ": "Fidji", "FIN": "Finlande", "FRA": "France", "GBR": "Grande-Bretagne", "GEO": "Géorgie", "GER": "Allemagne", "GRE": "Grèce", "HKG": "Hong Kong", "HUN": "Hongrie", "INA": "Indonésie", "IND": "Inde", "IRI": "Iran", "IRL": "Irlande", "IRQ": "Irak", "ISL": "Islande", "ISR": "Israël", "ISV": "Îles Vierges (US)", "ITA": "Italie", "JAM": "Jamaïque", "JPN": "Japon", "KAZ": "Kazakhstan", "KEN": "Kenya", "KOR": "Corée du Sud", "KOS": "Kosovo", "KSA": "Arabie saoudite", "KUW": "Koweït", "LAT": "Lettonie", "LTU": "Lituanie", "LUX": "Luxembourg", "MAD": "Madagascar", "MAR": "Maroc", "MAS": "Malaisie", "MDA": "Moldavie", "MEX": "Mexique", "MGL": "Mongolie", "NCA": "Nicaragua", "NED": "Pays-Bas", "NMI": "Îles Mariannes du Nord", "NOR": "Norvège", "NRU": "Nauru", "NZL": "Nouvelle-Zélande", "PER": "Pérou", "PHI": "Philippines", "PNG": "Papouasie-Nouvelle-Guinée", "POL": "Pologne", "POR": "Portugal", "PRK": "Corée du Nord", "PUR": "Porto Rico", "QAT": "Qatar", "ROU": "Roumanie", "RUS": "Russie", "SGP": "Singapour", "SRB": "Serbie", "SVK": "Slovaquie", "SWE": "Suède", "TGA": "Tonga", "THA": "Thaïlande", "TKM": "Turkménistan", "TPE": "Taipei chinois", "TUR": "Turquie", "UAE": "Émirats arabes unis", "UKR": "Ukraine", "USA": "États-Unis", "UZB": "Ouzbékistan", "VAN": "Vanuatu", "VEN": "Venezuela", "VIE": "Viêt Nam"};
+const IWF_CATS = {"W53":"IWF 49 kg & 53 kg","W61":"IWF 57 kg & 61 kg","W69":"IWF 69 kg","W77":"IWF 77 kg","W86":"IWF 86 kg","W+86":"IWF +86 kg","M65":"IWF 60 kg & 65 kg","M75":"IWF 70 kg & 75 kg","M85":"IWF 85 kg","M95":"IWF 95 kg","M110":"IWF 110 kg","M+110":"IWF +110 kg"};
+const STATUS = {
+  Q:{lab:"Dans les 8",labM:"Dans les 8",ico:"✓",col:"var(--good)"},
+  C:{lab:"Place continentale",labM:"Place continentale",ico:"◆",col:"var(--cont)"},
+  X:{lab:"Retirée (quota pays)",labM:"Retiré (quota pays)",ico:"⚠",col:"var(--warn)"},
+  M:{lab:"Retirée (mon scénario)",labM:"Retiré (mon scénario)",ico:"✕",col:"var(--man)"},
+  O:{lab:"Hors seuil",labM:"Hors seuil",ico:"–",col:"var(--out)"},
+  NE:{lab:"Non éligible",labM:"Non éligible",ico:"!",col:"#b54848"}
+};
+
+const state = {sex:"W", quota:3, bestLifter:true, nation:"FRA", manual:{W:new Set(),M:new Set()}, unit:"kg", cat:null};
+try{ const h=location.hash.replace('#',''); if(h==='hommes')state.sex='M'; }catch(e){}
+
+const fmt = v => Number.isInteger(v)? String(v) : v.toFixed(1).replace('.',',');
+const sgn = v => (v>0?'+':v<0?'−':'±')+fmt(Math.abs(v));
+const mean = a => a.reduce((s,x)=>s+x,0)/a.length;
+const flag = noc => NOC_ISO[noc] ? `<img class="flag" alt="" loading="lazy" src="https://flagcdn.com/w40/${NOC_ISO[noc]}.png" onerror="this.style.visibility='hidden'">` : `<span class="flag" style="display:inline-block"></span>`;
+const lab = (st) => state.sex==='M' ? STATUS[st].labM : STATUS[st].lab;
+const chip = st => `<span class="chip st-${st}"><i>${STATUS[st].ico}</i>${lab(st)}</span>`;
+const BLTXT = () => { const b=DATA[state.sex].bestLifter; return b? `Règle Best Lifter : ${b.name} (${b.noc}) mène actuellement le classement Best Lifter. Si elle/il remporte le titre à la fin de la période de qualification, ${b.noc} aura droit à 4 places au lieu de 3. Provisoire.` : ''; };
+const overTag = a => a.over ? ` <span class="chip st-X" title="${a.noc} a ${a.cnt} athlètes en position qualificative pour ${a.lim} places : il devra en retirer${a.lim>state.quota?'. '+BLTXT():''}">⚠ ${a.noc} ${a.cnt}/${a.lim}${a.lim>state.quota?'*':''}</span>` : '';
+
+/* Construit le classement par pays (meilleure athlète par CNO) */
+function buildCats(sex){
+  const S = DATA[sex];
+  return S.cats.map(c=>{
+    const all = S.rows[c].map((a,i)=>({...a, idx:i, avg:mean(a.totals), n:a.totals.length}));
+    all.sort((a,b)=> b.avg-a.avg || a.idx-b.idx);
+    const seen = {}; const list=[];
+    all.forEach(a=>{ if(!seen[a.noc]){ seen[a.noc]=a; a.others=[]; list.push(a);} else seen[a.noc].others.push(a); });
+    list.forEach((a,i)=>{ a.raw=i+1; a.cont=NOC_CONT[a.noc]||'?'; a.key=a.noc+'|'+c; });
+    return {cat:c, label:(c.startsWith('+')?'+':'')+c.replace('+','')+' kg', list, nAth: all.length};
+  });
+}
+
+/* Simulation : quotas par CNO + place continentale */
+function simulate(sex, applyQuota){
+  const cats = buildCats(sex);
+  const S = DATA[sex];
+  const manual = state.manual[sex];
+  const excl = new Set(manual);
+  cats.forEach(C=>C.list.forEach(a=>{ if(a.ne) excl.add(a.key); }));
+  const limit = noc => state.quota + (state.bestLifter && S.bestLifter && noc===S.bestLifter.noc ? 1 : 0);
+  const quotaExcl = new Set();
+  let changed=true, guard=0;
+  while(applyQuota && changed && guard++<200){
+    changed=false;
+    const qual = {};
+    cats.forEach(C=>{
+      const elig = C.list.filter(a=>!excl.has(a.key));
+      elig.slice(0,8).forEach((a,i)=>{
+        const nxt = elig[i+1];
+        (qual[a.noc]=qual[a.noc]||[]).push({a, pos:i+1, margin: nxt? a.avg-nxt.avg : 999});
+      });
+    });
+    for(const noc in qual){
+      const arr=qual[noc], L=limit(noc);
+      if(arr.length>L){
+        arr.sort((x,y)=> x.pos-y.pos || y.margin-x.margin);
+        arr.slice(L).forEach(o=>{ excl.add(o.a.key); quotaExcl.add(o.a.key); });
+        changed=true;
+      }
+    }
+  }
+  // Statuts finaux
+  const count = {};
+  cats.forEach(C=>{
+    const elig = C.list.filter(a=>!excl.has(a.key));
+    const q = elig.slice(0,8);
+    q.forEach(a=>{ a.st='Q'; count[a.noc]=(count[a.noc]||0)+1; });
+    C.cut = q.length? q[q.length-1].avg : 0;
+    C.elig = elig;
+  });
+  cats.forEach(C=>{
+    const conts = new Set(C.elig.slice(0,8).map(a=>a.cont));
+    const cand = C.elig.slice(8).filter(a=>(count[a.noc]||0)<limit(a.noc));
+    let pick = cand.find(a=>!conts.has(a.cont));
+    if(!pick) pick = cand[0]; // 5 continents déjà représentés, ou continent manquant sans candidat
+    if(pick){ pick.st='C'; count[pick.noc]=(count[pick.noc]||0)+1; }
+    C.contPick = pick||null;
+    let e=0;
+    C.list.forEach(a=>{
+      if(a.ne) a.st='NE';
+      else if(manual.has(a.key)) a.st='M';
+      else if(quotaExcl.has(a.key)) a.st='X';
+      else if(!a.st) a.st='O';
+      a.eff = excl.has(a.key)? null : (++e);
+      a.gap = a.avg - C.cut;
+      a.gapPct = C.cut? (a.avg/C.cut-1)*100 : 0;
+    });
+    C.freed = a => C.list.filter(b=>b.raw<a.raw && excl.has(b.key)).length;
+  });
+  // pays au-dessus du quota (signalement uniquement)
+  cats.forEach(C=>C.list.forEach(a=>{ a.over = (a.st==='Q'||a.st==='C') && (count[a.noc]||0)>limit(a.noc); a.cnt=count[a.noc]||0; a.lim=limit(a.noc); }));
+  return {cats, count, limit};
+}
+
+/* ---------- Rendu ---------- */
+let SIM=null, SIMH=null;
+const $ = s=>document.querySelector(s);
+const tip = $('#tip');
+function showTip(e,html){ tip.innerHTML=html; tip.style.display='block'; moveTip(e); }
+function moveTip(e){ const w=tip.offsetWidth,h=tip.offsetHeight; let x=e.clientX+14,y=e.clientY+14; if(x+w>innerWidth-8)x=e.clientX-w-14; if(y+h>innerHeight-8)y=e.clientY-h-14; tip.style.left=x+'px'; tip.style.top=y+'px'; }
+function hideTip(){ tip.style.display='none'; }
+function athTip(a,C){
+  const oth = a.others&&a.others.length? `<br><span class="s">Autres ${a.noc} : ${a.others.map(o=>o.name+' ('+fmt(o.avg)+')').join(', ')}</span>`:'';
+  return `<b>${a.name}</b> · ${a.noc} (${CONT[a.cont]||a.cont})<br>${C.label} · total moyen <b>${fmt(a.avg)} kg</b> (${a.n} comp.)<br>Rang brut ${a.raw}${a.eff?` · rang effectif ${a.eff}`:''}<br>Écart au seuil : <b>${sgn(a.gap)} kg</b> (${sgn(Math.round(a.gapPct*10)/10)} %)<br>${STATUS[a.st].ico} ${lab(a.st)}${oth}`;
+}
+
+function render(){
+  SIM = simulate(state.sex,false); SIMH = simulate(state.sex,true);
+  const S = DATA[state.sex];
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected', t.dataset.sex===state.sex));
+  document.querySelectorAll('#unit button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.u===state.unit));
+  $('#bl-noc').textContent = S.bestLifter? `${S.bestLifter.name}, ${S.bestLifter.noc}` : '—';
+  const nm = state.manual[state.sex].size; $('#nman').textContent = nm? `(${nm})`:''; $('#reset').style.display = nm? '':'none';
+  // Liste des nations
+  const nocs = new Set(); SIM.cats.forEach(C=>C.list.forEach(a=>nocs.add(a.noc)));
+  const sel = $('#nation'); const sorted=[...nocs].sort((a,b)=>(NOC_NAME[a]||a).localeCompare(NOC_NAME[b]||b,'fr'));
+  if(!nocs.has(state.nation)) sorted.unshift(state.nation);
+  sel.innerHTML = sorted.map(n=>`<option value="${n}" ${n===state.nation?'selected':''}>${NOC_NAME[n]||n} (${n})</option>`).join('');
+  if(!state.cat || !SIM.cats.find(C=>C.cat===state.cat) && state.cat!=='ALL') state.cat = SIM.cats[0].cat;
+  renderFocus(); renderChart(); renderMatrix(); renderRankings();
+}
+
+function supp(C,a){
+  const CH = SIMH.cats.find(x=>x.cat===C.cat); const h = CH.list.find(x=>x.key===a.key);
+  const fr = CH.freed(h);
+  if(!fr) return `<div class="supp"><b>Supposition</b> : pas de changement (les pays au-dessus du quota garderaient a priori cette catégorie).</div>`;
+  const nocs = CH.list.filter(b=>b.raw<h.raw && b.st==='X').map(b=>b.noc).join(', ');
+  return `<div class="supp"><b>Supposition</b>${nocs?` (si ${nocs} renon${nocs.includes(',')?'cent':'ce'})`:''} : rang ${h.eff??'—'}, ${h.st==='Q'?`<span class="gap-pos">dans les 8 (${sgn(h.gap)} kg)</span>`:h.st==='C'?'place continentale':`${sgn(h.gap)} kg du seuil (${fmt(CH.cut)} kg)`}.</div>`;
+}
+function renderFocus(){
+  const N = state.nation, nName = NOC_NAME[N]||N, fem = state.sex==='W';
+  $('#focus-title').innerHTML = `Où en sont ${N==='FRA'?(fem?'nos Françaises':'nos Français'):(fem?'les athlètes':'les athlètes')+' ('+N+')'} ?<small>Classement actuel, sans retrait. Seuil = total du 8<sup>e</sup>. En petit : supposition si les pays au-dessus de 3 athlètes renonçaient à leurs catégories les moins bien classées.</small>`;
+  const cards=[]; const cand=[];
+  SIM.cats.forEach(C=>{
+    const a = C.list.find(x=>x.noc===N);
+    if(!a){ cards.push(`<div class="fcard empty"><div class="cat">${C.label}</div><div>Aucun${fem?'e athlète classée':' athlète classé'}</div></div>`); return; }
+    const freed = C.freed(a);
+    const above = a.eff? C.elig.filter(b=>b.eff>8 && b.eff<a.eff).length : 0;
+    if(a.st!=='Q' && a.st!=='C' && a.st!=='NE' && a.st!=='M') cand.push({C,a});
+    cards.push({C,a,freed,above});
+  });
+  // meilleure opportunité : plus petit déficit en % parmi les non qualifiés
+  const allQ = SIM.cats.map(C=>C.list.find(x=>x.noc===N)).filter(a=>a&&(a.st==='Q'||a.st==='C'));
+  $('#focus').innerHTML = cards.map(o=>{
+    if(typeof o==='string') return o;
+    const {C,a,freed,above}=o;
+    const gapTxt = a.st==='Q'? `<span class="gap-pos">${sgn(a.gap)}</span><small>kg de marge</small>` : a.st==='C'? `<span style="color:var(--cont-ink)">${sgn(a.gap)}</span><small>kg · via continent</small>` : `<span class="gap-neg">${sgn(a.gap)}</span><small>kg du seuil</small>`;
+    return `<div class="fcard">
+      <div class="cat">${C.label}</div>
+      <div class="ath">${a.name}<span>${fmt(a.avg)} kg · ${a.n} comp.</span></div>
+      <div class="big">${gapTxt}</div>
+      <div>${chip(a.st)}</div>
+      <div class="meta"><span>Rang</span><b>${a.eff===a.raw?a.raw:`${a.raw} → ${a.eff??'—'}`}</b>
+        <span>Seuil (8<sup>e</sup>)</span><b>${fmt(C.cut)} kg</b>
+        <span>Écart en %</span><b>${sgn(Math.round(a.gapPct*10)/10)} %</b></div>
+      ${supp(C,a)}
+    </div>`;
+  }).join('');
+  let v='';
+  const nb = SIM.cats.filter(C=>C.list.find(x=>x.noc===N)).length;
+  if(!nb) v = `<b>${nName}</b> n'a aucun${fem?'e athlète classée':' athlète classé'} à l'OQR pour l'instant.`;
+  else{
+    if(allQ.length) v += `<b>${allQ.length} place${allQ.length>1?'s':''}</b> en position qualificative au classement actuel (${allQ.map(a=>SIM.cats.find(C=>C.list.includes(a)).label).join(', ')}). `;
+    const lst = cand.map(o=>`${o.C.label} : <b>${sgn(o.a.gap)} kg</b> (${sgn(Math.round(o.a.gapPct*10)/10)} %)`);
+    if(lst.length) v += `Écarts au seuil : ${lst.join(' · ')}.`;
+    const ovAll=[...new Set(SIM.cats.flatMap(C=>C.list.filter(b=>b.over).map(b=>b.noc)))];
+    if(ovAll.length) v += ` <span style="color:var(--warn-ink)">⚠ ${ovAll.join(', ')} ${ovAll.length>1?'ont':'a'} plus de 3 athlètes en position qualificative et ${ovAll.length>1?'devront':'devra'} renoncer à certaines catégories (lesquelles : inconnu)${DATA[state.sex].bestLifter&&ovAll.includes(DATA[state.sex].bestLifter.noc)?` ; ${DATA[state.sex].bestLifter.noc} est compté à 4 places grâce au Best Lifter provisoire*`:''}.</span>`;
+  }
+  $('#verdict').innerHTML = v;
+}
+
+function renderChart(){
+  const pct = state.unit==='pct';
+  const rows = SIM.cats;
+  const W = Math.max(720, Math.min(1240, document.querySelector('#chart').clientWidth||1100));
+  const padL=170, padR=24, rowH=74, top=34, H=top+rows.length*rowH+30;
+  const val = a=> pct? a.gapPct : a.gap;
+  const pts = rows.flatMap(C=>C.list.filter(a=>a.st!=='NE'));
+  let lo = Math.min(...pts.map(val)), hi=Math.max(...pts.map(val));
+  const LO = pct? -16 : -50, HI = pct? 12 : 40;
+  lo = Math.max(lo, LO); hi = Math.min(Math.max(hi, pct?4:10), HI);
+  const x = v => padL + (Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*(W-padL-padR);
+  const step = pct? 2 : 10;
+  let s = `<svg width="100%" viewBox="0 0 ${W} ${H}" role="img" aria-label="Écart au seuil par catégorie">`;
+  // zone qualifiée
+  s += `<rect x="${x(0)}" y="${top-8}" width="${W-padR-x(0)}" height="${rows.length*rowH+8}" fill="#e5f6e8" opacity=".55"/>`;
+  for(let t=Math.ceil(lo/step)*step; t<=hi; t+=step){
+    s += `<line x1="${x(t)}" x2="${x(t)}" y1="${top-8}" y2="${top+rows.length*rowH}" stroke="${t===0?'#13263b':'#e3e9ef'}" stroke-width="${t===0?2:1}" ${t===0?'stroke-dasharray="5 4"':''}/>`;
+    s += `<text x="${x(t)}" y="${top+rows.length*rowH+18}" text-anchor="middle" font-size="12" fill="#5b6b7d">${t>0?'+':t<0?'−':''}${Math.abs(t)}${pct?' %':''}</text>`;
+  }
+  s += `<text x="${x(0)+6}" y="${top-14}" font-size="12" font-weight="700" fill="#13263b">SEUIL (8ᵉ qualifié)</text>`;
+  s += `<text x="${W-padR}" y="${top-14}" font-size="12" font-weight="700" fill="#0a6e1c" text-anchor="end">zone qualifiée →</text>`;
+  rows.forEach((C,ri)=>{
+    const cy = top + ri*rowH + rowH/2;
+    if(ri>0) s+=`<line x1="12" x2="${W-padR}" y1="${top+ri*rowH}" y2="${top+ri*rowH}" stroke="#eef2f6"/>`;
+    s += `<text x="12" y="${cy-4}" font-family="Anton,Impact,sans-serif" font-size="24" fill="#0f1f33">${C.label}</text>`;
+    s += `<text x="12" y="${cy+16}" font-size="12" fill="#5b6b7d">seuil ${fmt(C.cut)} kg</text>`;
+    // beeswarm simple
+    const placed=[]; const allL=C.list.filter(a=>a.st!=='NE');
+    const below = allL.filter(a=>val(a)<lo && a.noc!==state.nation);
+    if(below.length) s += `<text x="${padL-8}" y="${cy+4}" text-anchor="end" font-size="12" font-weight="700" fill="#8796a6">◂ ${below.length}</text>`;
+    const list=allL.filter(a=>!below.includes(a)).sort((a,b)=>(a.noc===state.nation)-(b.noc===state.nation));
+    list.forEach(a=>{
+      const px=x(val(a)); let dy=0, k=0;
+      const r = a.noc===state.nation? 8.5 : 5.5;
+      while(placed.some(p=>Math.abs(p.x-px)<(p.r+r) && Math.abs(p.y-(cy+dy))<(p.r+r))){ k++; dy = (k%2?1:-1)*Math.ceil(k/2)*9; if(k>12)break; }
+      placed.push({x:px,y:cy+dy,r});
+      const col = STATUS[a.st].col; const isF = a.noc===state.nation; const clipped = val(a)<lo||val(a)>hi;
+      const fill = (a.st==='X'||a.st==='M')? '#fff' : col;
+      s += `<g class="pt" data-k="${a.key}">`;
+      if(isF) s += `<circle cx="${px}" cy="${cy+dy}" r="${r+3.5}" fill="none" stroke="var(--cyan)" stroke-width="3"/>`;
+      s += `<circle cx="${px}" cy="${cy+dy}" r="${r}" fill="${isF && (a.st==='O')?'#13263b':fill}" stroke="${isF?'#13263b':(a.st==='X'||a.st==='M')?col:'#fff'}" stroke-width="${(a.st==='X'||a.st==='M')?2.2:1.6}" ${clipped?'opacity=".55"':''}/>`;
+      s += `<circle cx="${px}" cy="${cy+dy}" r="${Math.max(r+4,9)}" fill="transparent"/>`;
+      s += `</g>`;
+      if(isF) s += `<text x="${px}" y="${cy+dy-16}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f1f33" stroke="#fff" stroke-width="4" paint-order="stroke">${a.noc} ${sgn(pct?Math.round(a.gapPct*10)/10:a.gap)}${pct?' %':' kg'}</text>`;
+    });
+  });
+  s += `</svg>`;
+  $('#chart').innerHTML = s;
+  const byKey={}; SIM.cats.forEach(C=>C.list.forEach(a=>byKey[a.key]={a,C}));
+  document.querySelectorAll('#chart .pt').forEach(g=>{
+    const {a,C}=byKey[g.dataset.k];
+    g.addEventListener('mousemove',e=>showTip(e,athTip(a,C))); g.addEventListener('mouseleave',hideTip);
+  });
+  const sw = (st,hollow)=>`<svg width="14" height="14"><circle cx="7" cy="7" r="5.5" fill="${hollow?'#fff':STATUS[st].col}" stroke="${hollow?STATUS[st].col:'#fff'}" stroke-width="2"/></svg>`;
+  $('#legend').innerHTML = ['Q','C','O'].concat(state.manual[state.sex].size?['M']:[]).map(st=>`<span class="k">${sw(st,st==='X'||st==='M')}${STATUS[st].ico} ${lab(st)}</span>`).join('')
+    + `<span class="k"><svg width="22" height="22"><circle cx="11" cy="11" r="9" fill="none" stroke="#4db3f5" stroke-width="3"/><circle cx="11" cy="11" r="5.5" fill="#13263b"/></svg>${NOC_NAME[state.nation]||state.nation}</span><span class="k hint">◂ n : nombre de pays encore plus loin du seuil (hors échelle).</span>`;
+}
+
+function renderMatrix(){
+  const N=state.nation;
+  const by={};
+  SIM.cats.forEach(C=>C.list.forEach(a=>{ (by[a.noc]=by[a.noc]||{})[C.cat]={a,C}; }));
+  let nocs = Object.keys(by).filter(n=> n===N || Object.values(by[n]).some(o=>o.a.raw<=20));
+  const top8 = n=>Object.values(by[n]).filter(o=>o.a.raw<=8).length;
+  const kept = n=>Object.values(by[n]).filter(o=>o.a.st==='Q'||o.a.st==='C').length;
+  const bestR = n=>Math.min(...Object.values(by[n]).map(o=>o.a.raw));
+  nocs.sort((a,b)=>kept(b)-kept(a) || top8(b)-top8(a) || bestR(a)-bestR(b));
+  let h = `<thead class="thead-navy"><tr><th>Pays</th>${SIM.cats.map(C=>`<th class="c">${C.label}</th>`).join('')}<th class="c">Dans les 8<br>+ continental</th><th class="c">Quota</th></tr></thead><tbody>`;
+  nocs.forEach(n=>{
+    const L=SIM.limit(n);
+    h += `<tr class="${n===N?'focus':''}"><td class="nat">${flag(n)}<span class="noc">${n}</span> <span class="n">${NOC_NAME[n]||''}</span></td>`;
+    SIM.cats.forEach(C=>{
+      const o=by[n][C.cat];
+      if(!o){ h+=`<td><span class="cell none">·</span></td>`; return; }
+      const a=o.a; const st=a.st;
+      const bg = st==='Q'?'var(--good-bg)':st==='C'?'var(--cont-bg)':st==='X'?'var(--warn-bg)':st==='M'?'var(--man-bg)':(a.raw<=12?'#f4f7fa':'transparent');
+      const colr = st==='Q'?'var(--good-ink)':st==='C'?'var(--cont-ink)':st==='X'?'var(--warn-ink)':st==='M'?'#4a33b5':(a.raw<=12?'var(--ink-2)':'var(--muted-2)');
+      h += `<td><span class="cell ${st}" data-k="${a.key}" data-c="${C.cat}" style="background:${bg};color:${colr}">${a.raw}</span></td>`;
+    });
+    const k=kept(n);
+    const blx = L>state.quota;
+    h += `<td class="num">${k}</td><td class="num" style="${k>L?'color:var(--warn-ink);font-weight:800':'color:var(--muted)'}">${k>L?`⚠ ${k} pour ${L}`:`${L}`}${blx?`<br><span class="bltag" title="${BLTXT()}">3 + 1 Best Lifter*</span>`:''}</td></tr>`;
+  });
+  h+='</tbody>';
+  $('#matrix').innerHTML=h;
+  const b=DATA[state.sex].bestLifter; $('#blnote').innerHTML = b? `<b>* +1 Best Lifter (provisoire)</b> : ${b.name} (${b.noc}) mène actuellement le classement Best Lifter ${state.sex==='W'?'féminin':'masculin'}. Le règlement donne une 4<sup>e</sup> place au pays dont un athlète remporte ce titre à la fin de la période de qualification. Ce n'est <b>pas une place continentale</b>, et elle peut changer de pays d'ici là.` : '';
+  document.querySelectorAll('#matrix .cell:not(.none)').forEach(el=>{
+    const C=SIM.cats.find(c=>c.cat===el.dataset.c); const a=C.list.find(x=>x.key===el.dataset.k);
+    el.addEventListener('mousemove',e=>showTip(e,athTip(a,C)+`<br><span class="s">Clic : ${state.manual[state.sex].has(a.key)?'remettre':'retirer'} ce pays de la catégorie</span>`));
+    el.addEventListener('mouseleave',hideTip);
+    el.addEventListener('click',()=>{ const m=state.manual[state.sex]; m.has(a.key)?m.delete(a.key):m.add(a.key); hideTip(); render(); });
+  });
+}
+
+function renderRankings(){
+  const N=state.nation;
+  const bar = SIM.cats.map(C=>`<button class="cchip" data-c="${C.cat}" aria-pressed="${state.cat===C.cat}"><span>${C.label}${C.list.some(a=>a.noc===N)?'<i class="fr" title="'+N+' classé"></i>':''}</span></button>`).join('')
+    + `<button class="cchip" data-c="ALL" aria-pressed="${state.cat==='ALL'}"><span>Toutes les catégories</span></button>`;
+  $('#catbar').innerHTML = bar;
+  document.querySelectorAll('#catbar .cchip').forEach(b=>b.addEventListener('click',()=>{ state.cat=b.dataset.c; renderRankings(); }));
+  if(state.cat==='ALL'){ renderAll(); return; }
+  const C = SIM.cats.find(c=>c.cat===state.cat);
+  const sexW = state.sex==='W'?'Femmes':'Hommes';
+  let h = `<div class="rk-head"><div><div class="rk-title">${sexW} · ${C.label}</div><div class="rk-sub">${C.list.length} pays · ${C.nAth} athlètes · ${IWF_CATS[state.sex+C.cat]||''} · seuil (8<sup>e</sup>) ${fmt(C.cut)} kg</div></div>
+    <label class="search">🔍<input id="q" placeholder="Rechercher une athlète ou un pays" autocomplete="off"></label></div>`;
+  h += `<div class="rk-table-wrap"><table class="rk"><thead class="thead-navy"><tr><th>Rang</th><th>Athlète</th><th>NOC</th><th>Cont.</th><th>Total moy.</th><th>Nb comp.</th><th>Écart / préc.</th><th>Écart / seuil</th><th>Statut</th></tr></thead><tbody>`;
+  let prev=null, cutDrawn=false;
+  C.list.forEach((a,i)=>{
+    if(!cutDrawn && a.eff===null && false){}
+    if(!cutDrawn && a.eff===9){ h+=`<tr class="cutline"><td colspan="9"><div>Seuil : 8<sup>e</sup> place · ${fmt(C.cut)} kg</div></td></tr>`; cutDrawn=true; }
+    const d = prev? prev.avg-a.avg : null;
+    const nComp = Math.min(a.n,3);
+    h += `<tr class="${a.noc===N?'focus':''} ${(a.st==='X'||a.st==='M'||a.st==='NE')?'dim':''}" data-s="${(a.name+' '+a.noc+' '+(NOC_NAME[a.noc]||'')).toLowerCase()}">
+      <td><span class="rank">${a.eff??'—'}</span><span class="raw">brut ${a.raw}</span></td>
+      <td class="name">${a.name}${a.others.length?`<small>+ ${a.others.map(o=>o.name+' ('+fmt(o.avg)+')').join(', ')}</small>`:''}</td>
+      <td>${flag(a.noc)}<span class="noc">${a.noc}</span></td>
+      <td><span class="cont-tag">${a.cont}</span></td>
+      <td><span class="pts">${fmt(a.avg)}</span></td>
+      <td><span class="dash">${[0,1,2].map(k=>`<i class="${k<nComp?'on':''}"></i>`).join('')}</span><span class="num">${a.n}</span></td>
+      <td class="num">${d===null?'—':(d===0?'0':'−'+fmt(d))}</td>
+      <td class="num ${a.gap>=0?'gap-pos':'gap-neg'}">${sgn(a.gap)}</td>
+      <td>${chip(a.st)}${overTag(a)}</td></tr>`;
+    prev=a;
+  });
+  h += `</tbody></table></div>`;
+  $('#rankings').innerHTML=h;
+  $('#q').addEventListener('input',e=>{ const q=e.target.value.trim().toLowerCase(); document.querySelectorAll('.rk tbody tr[data-s]').forEach(tr=>tr.style.display=!q||tr.dataset.s.includes(q)?'':'none'); });
+}
+
+function renderAll(){
+  const N=state.nation;
+  let h=`<div class="allgrid">`;
+  SIM.cats.forEach(C=>{
+    h+=`<div class="mini"><h4>${C.label}<small>seuil ${fmt(C.cut)} kg</small></h4><table><thead><tr><th>Pl.</th><th>NAT</th><th>Total moy.</th><th>Nb</th><th>Cont.</th><th>Δ kg</th></tr></thead><tbody>`;
+    let prev=null;
+    C.list.slice(0,30).forEach(a=>{
+      const d = prev? prev.avg-a.avg : null;
+      h+=`<tr class="${a.noc===N?'focus':''}" title="${a.name} — ${lab(a.st)}"><td class="num">${a.raw}</td><td><span class="sw" style="background:${STATUS[a.st].col}"></span><span class="noc">${a.noc}</span>${a.over?' <span title="Pays au-dessus du quota" style="color:var(--warn-ink)">⚠</span>':''}</td><td class="num">${fmt(a.avg)}</td><td class="num">${a.n}</td><td>${a.cont}</td><td class="num">${d===null?'—':(d===0?'0':'−'+fmt(d))}</td></tr>`;
+      prev=a;
+    });
+    h+=`</tbody></table></div>`;
+  });
+  h+=`</div><p class="hint" style="margin-top:10px">30 premiers pays par catégorie. Pastille : vert = dans les 8, bleu = place continentale, gris = hors seuil, violet = ton scénario. ⚠ = pays au-dessus du quota de 3 (il devra choisir).</p>`;
+  $('#rankings').innerHTML=h;
+}
+
+/* Événements */
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{ state.sex=t.dataset.sex; state.cat=null; try{history.replaceState(null,'',state.sex==='M'?'#hommes':'#femmes');}catch(e){} render(); }));
+document.querySelectorAll('#unit button').forEach(b=>b.addEventListener('click',()=>{ state.unit=b.dataset.u; renderChart(); document.querySelectorAll('#unit button').forEach(x=>x.setAttribute('aria-pressed',x===b)); }));
+$('#nation').addEventListener('change',e=>{ state.nation=e.target.value; render(); });
+$('#reset').addEventListener('click',()=>{ state.manual[state.sex].clear(); render(); });
+let rz; addEventListener('resize',()=>{ clearTimeout(rz); rz=setTimeout(renderChart,150); });
+$('#upd').textContent = DATA.updated; document.querySelectorAll('.upd2').forEach(e=>e.textContent=DATA.updated);
+$('#gen').textContent = DATA.generated;
+render();
+</script>
+</body>
+</html>
